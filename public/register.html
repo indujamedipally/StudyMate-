@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register | StudyMate+</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="auth-box">
+    <h2>📝 Register</h2>
+    <input type="text" id="regUser" placeholder="Choose Username">
+    <input type="password" id="regPass" placeholder="Choose Password">
+    <button onclick="register()">Register</button>
+    <p id="regMsg"></p>
+    <div class="link">Already registered? <a href="login.html">Login here</a></div>
+  </div>
+
+  <script>
+    async function register() {
+      const username = document.getElementById("regUser").value;
+      const password = document.getElementById("regPass").value;
+
+      const res = await fetch("/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+      document.getElementById("regMsg").textContent = data.message;
+
+      if (data.success) {
+        setTimeout(() => { window.location.href = "login.html"; }, 1500);
+      }
+    }
+  </script>
+</body>
+</html>

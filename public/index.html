@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StudyMate+ Prototype</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f6fa; margin: 0; padding: 20px; }
+    h1 { margin-bottom: 5px; }
+    .container { display: flex; gap: 20px; }
+    .sidebar { width: 30%; background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .chatbox { flex: 1; background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+    .messages { flex: 1; overflow-y: auto; margin-bottom: 10px; }
+    .msg { margin: 8px 0; padding: 8px 12px; border-radius: 10px; max-width: 80%; }
+    .user { background: #dff9fb; align-self: flex-end; }
+    .assistant { background: #f1f2f6; align-self: flex-start; }
+    .input-area { display: flex; gap: 10px; }
+    textarea { flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #ccc; resize: none; }
+    button { padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { opacity: 0.9; }
+    .send { background: #0984e3; color: #fff; }
+    .voice { background: #6c5ce7; color: #fff; }
+    label { font-size: 14px; display: block; margin-top: 10px; }
+    select, input[type=range] { width: 100%; margin-top: 5px; }
+  </style>
+</head>
+<body>
+
+<h1>📘 StudyMate+</h1>
+<p>AI-Powered PDF Q&A (Prototype UI)</p>
+
+<div class="container">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h3>Upload Sources</h3>
+    <label>PDF Upload:</label>
+    <input type="file" id="pdfUpload" accept="application/pdf" multiple>
+
+    <label>Image Upload:</label>
+    <input type="file" id="imgUpload" accept="image/*" multiple>
+
+    <h3>Personalize</h3>
+    <label>Profile:</label>
+    <select id="profile">
+      <option value="child">Child</option>
+      <option value="hs" selected>High School</option>
+      <option value="college">College</option>
+      <option value="parent">Parent</option>
+      <option value="elderly">Elderly</option>
+    </select>
+
+    <label>Difficulty:</label>
+    <input type="range" id="difficulty" min="0" max="100" value="50">
+
+    <label>Language:</label>
+    <select id="language">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="ta">Tamil</option>
+      <option value="te">Telugu</option>
+      <option value="bn">Bangla</option>
+      <option value="mr">Marathi</option>
+    </select>
+
+    <label><input type="checkbox" id="tts" checked> Enable Text-to-Speech</label>
+  </div>
+
+  <!-- Chatbox -->
+  <div class="chatbox">
+    <div class="messages" id="messages">
+      <div class="msg assistant">👋 Hi! I'm StudyMate+. Upload a PDF and ask me a question!</div>
+    </div>
+    <div class="input-area">
+      <textarea id="query" placeholder="Type your question..."></textarea>
+      <button class="voice" id="voiceBtn">🎤</button>
+      <button class="send" id="sendBtn">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const messagesDiv = document.getElementById("messages");
+  const queryInput = document.getElementById("query");
+  const sendBtn = document.getElementById("sendBtn");
+  const voiceBtn = document.getElementById("voiceBtn");
+  const tts = document.getElementById("tts");
+
+  // Add message to chat
+  function addMessage(role, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;
+    messagesDiv.appendChild(div);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+
+  // Mock AI response
+  function getAIResponse(userText) {
+    const profile = document.getElementById("profile").value;
+    const difficulty = document.getElementById("difficulty").value;
+    const lang = document.getElementById("language").value;
+    return `(${profile.toUpperCase()}, diff=${difficulty}, lang=${lang}) → Here’s a simplified answer to: "${userText}"`;
+  }
+
+  // Text-to-speech
+  function speak(text) {
+    if (!tts.checked) return;
+    if ("speechSynthesis" in window) {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = document.getElementById("language").value === "en" ? "en-IN" : "hi-IN";
+      speechSynthesis.speak(utter);
+    }
+  }
+
+  // Send text question
+  sendBtn.onclick = () => {
+    const text = queryInput.value.trim();
+    if (!text) return;
+    addMessage("user", text);
+    queryInput.value = "";
+
+    setTimeout(() => {
+      const answer = getAIResponse(text);
+      addMessage("assistant", answer);
+      speak(answer);
+    }, 700);
+  };
+
+  // Voice input
+  voiceBtn.onclick = () => {
+    if (!("webkitSpeechRecognition" in window)) {
+      alert("Speech recognition not supported in this browser.");
+      return;
+    }
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      queryInput.value = transcript;
+    };
+    recognition.start();
+  };
+</script>
+
+</body>
+</html>
